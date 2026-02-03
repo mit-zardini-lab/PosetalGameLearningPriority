@@ -4,15 +4,15 @@ import matplotlib.pyplot as plt
 from collections import defaultdict
 from typing import Dict
 
-from LearningPriority.game import PosetalGame, Player, Metric, ActionProfile
-from LearningPriority.orders import PartialOrder
-from LearningPriority.learning import (
+from learning_priority.game import PosetalGame, Player, Metric, ActionProfile
+from learning_priority.orders import PartialOrder
+from learning_priority.learning import (
     PreferenceBelief,
     WeightedVotingPureNEProbability,
     WeightedVotingPureNEMax,
     LearningFramework,
 )
-from LearningPriority.order_of_priority import all_partial_orders
+from learning_priority.order_of_priority import all_partial_orders
 
 
 def generate_random_metrics(target_player_id: str, actions: Dict[str, set], num_metrics):
@@ -145,6 +145,9 @@ def plot_belief_trajectories(results, player_ids, steps=20, print_title=True, pr
     return fig, axes
 
 
-if __name__ == "__main__":
+def main():
     results, player_ids, true_game = run_case_study(I=3, A=2, M=2, steps=20, seed=42)
     plot_belief_trajectories(results, player_ids, steps=20)
+
+if __name__ == "__main__":
+    main()

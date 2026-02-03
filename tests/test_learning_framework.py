@@ -1,15 +1,15 @@
 import random
 from typing import cast
 
-from LearningPriority.learning import (
+from learning_priority.learning import (
     PreferenceBelief,
     PreferenceProfile,
     LearningFramework,
     WeightedVotingPureNEProbability,
 )
-from LearningPriority.game import PosetalGame, Player, Metric, ActionProfile
-from LearningPriority.orders import PartialOrder
-from LearningPriority.nash_finder import find_admissible_nash_equilibria_with_preferences
+from learning_priority.game import PosetalGame, Player, Metric, ActionProfile
+from learning_priority.orders import PartialOrder
+from learning_priority.nash_finder import find_admissible_nash_equilibria_with_preferences
 
 
 def make_coordination_game():

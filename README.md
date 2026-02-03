@@ -12,13 +12,13 @@ This package provides a framework for modeling, simulating, and learning in pose
 ## Installation
 Install dependencies:
 ```bash
-pip install -r requirements.txt
+uv sync
 ```
 
 ## Usage
 - Run the case study pipeline and plot belief evolution:
   ```bash
-  python case_study_pipeline.py
+  uv run case_study_pipeline.py
   ```
 - See `tests/` for unit tests and examples of core functionality.
 

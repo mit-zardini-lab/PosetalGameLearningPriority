@@ -9,7 +9,7 @@ import os
 # Add the project root to the path to import LearningPriority
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.dirname(__file__))))
 
-from LearningPriority import (
+from learning_priority import (
     PartialOrder, PreOrder, minimal_elements, maximal_elements, total_order_from_list,
     all_partial_orders
 )

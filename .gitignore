@@ -52,5 +52,8 @@ coverage.xml
 # VS Code
 .vscode/
 
+# JetBrains
+.idea/
+
 # Mac
 .DS_Store

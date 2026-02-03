@@ -5,7 +5,7 @@ import unittest
 from typing import Iterable
 import itertools
 
-from LearningPriority.orders import PartialOrder, completions_of_poset
+from learning_priority.orders import PartialOrder, completions_of_poset
 
 
 def is_total_order(poset: PartialOrder) -> bool:

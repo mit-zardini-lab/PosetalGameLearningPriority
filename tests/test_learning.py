@@ -4,16 +4,16 @@ Unit tests for learning.py
 import unittest
 from typing import Dict, Set
 
-from LearningPriority.orders import PartialOrder
-from LearningPriority.game import ActionProfile, Metric, Player, PosetalGame
-from LearningPriority.learning import (
+from learning_priority.orders import PartialOrder
+from learning_priority.game import ActionProfile, Metric, Player, PosetalGame
+from learning_priority.learning import (
     PreferenceBelief,
     update_belief,
     WeightedVotingPureNEProbability,
     WeightedVotingPureNEMax,
     LearningFramework,
 )
-from LearningPriority.nash_finder import find_admissible_nash_equilibria_with_preferences
+from learning_priority.nash_finder import find_admissible_nash_equilibria_with_preferences
 
 
 def ne_finder_wrapper(game: PosetalGame, pref_dict: Dict[str, PartialOrder]) -> Set[ActionProfile]:
