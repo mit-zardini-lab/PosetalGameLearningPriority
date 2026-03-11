@@ -61,7 +61,7 @@ class PreOrder:
                 raise ValueError(f"Pre-order not reflexive: missing ({elem}, {elem})")
 
         # Check transitivity
-        for a, b, c in combinations(self.elements, 3):
+        for a, b, c in permutations(self.elements, 3):
             if (a, b) in self.relations and (b, c) in self.relations:
                 if (a, c) not in self.relations:
                     raise ValueError(f"Pre-order not transitive: missing ({a}, {c}) from ({a}, {b}) and ({b}, {c})")
