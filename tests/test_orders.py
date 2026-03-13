@@ -1,9 +1,10 @@
 """
 Unit tests for orders.py: completions of partial orders.
 """
+
+import itertools
 import unittest
 from typing import Iterable
-import itertools
 
 from learning_priority.orders import PartialOrder, completions_of_poset
 
@@ -11,7 +12,7 @@ from learning_priority.orders import PartialOrder, completions_of_poset
 def is_total_order(poset: PartialOrder) -> bool:
     elements = list(poset.elements)
     for i, a in enumerate(elements):
-        for b in elements[i + 1:]:
+        for b in elements[i + 1 :]:
             if (a, b) not in poset.relations and (b, a) not in poset.relations:
                 return False
     return True
@@ -65,7 +66,7 @@ class TestCompletionsOfPoset(unittest.TestCase):
         has_c_before_b = any(("c", "b") in c.relations for c in completions)
         self.assertTrue(has_b_before_c)
         self.assertTrue(has_c_before_b)
-    
+
     def test_no_relations_four_elements(self):
         elements = {"a", "b", "c", "d"}
         relations = set()
@@ -75,13 +76,11 @@ class TestCompletionsOfPoset(unittest.TestCase):
         self.assertEqual(len(completions), 24)  # 4! = 24 total orders
         # enumerate all permutations to verify
         for perm in itertools.permutations(elements):
-            relations = set([
-                (perm[i], perm[j]) for i in range(len(perm)) for j in range(i + 1, len(perm))
-            ])
+            relations = set([(perm[i], perm[j]) for i in range(len(perm)) for j in range(i + 1, len(perm))])
             assert len(relations) == 6  # 4 choose 2
             this_order = PartialOrder(elements, relations)
             self.assertTrue(this_order in completions)
-    
+
     def test_fork_four_elements(self):
         elements = {"a", "b", "c", "d"}
         relations = set([("b", "a"), ("c", "a"), ("d", "a")])
@@ -106,4 +105,4 @@ class TestCompletionsOfPoset(unittest.TestCase):
 
 
 if __name__ == "__main__":
-    unittest.main(argv=[''], verbosity=2, exit=False)
+    unittest.main(argv=[""], verbosity=2, exit=False)

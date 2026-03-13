@@ -2,8 +2,8 @@
 Partial order of all possible partial orders on a given set.
 Warning: This is computationally intensive for sets larger than size 5.
 """
-from typing import Set, Any, Iterator, List, Tuple
-from itertools import product
+
+from typing import Any, Iterator, List, Set, Tuple
 
 import networkx as nx
 
@@ -15,7 +15,7 @@ def _dag_transitive_closure(nodes: List[Any], edges: List[Tuple[Any, Any]]) -> S
     index = {n: i for i, n in enumerate(nodes)}
     n = len(nodes)
     # adjacency matrix
-    reach = [[False]*n for _ in range(n)]
+    reach = [[False] * n for _ in range(n)]
     for i in range(n):
         reach[i][i] = True
     for u, v in edges:
@@ -97,4 +97,3 @@ def all_partial_orders(elements: Set[Any]) -> Iterator[PartialOrder]:
 
         # Yield a PartialOrder using the full transitive closure (including reflexive pairs).
         yield PartialOrder(set(nodes), set(closure))
-

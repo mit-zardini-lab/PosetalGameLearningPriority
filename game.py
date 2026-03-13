@@ -1,4 +1,10 @@
-from learning_priority import Player, Metric, PartialOrder, PosetalGame, find_pure_nash_equilibria
+from learning_priority import (
+    Metric,
+    PartialOrder,
+    Player,
+    PosetalGame,
+    find_pure_nash_equilibria,
+)
 
 
 def main() -> None:
@@ -31,6 +37,7 @@ def main() -> None:
     game = PosetalGame(players=[player1, player2])
     nes = find_pure_nash_equilibria(game)
     print(nes)
+
 
 if __name__ == "__main__":
     main()

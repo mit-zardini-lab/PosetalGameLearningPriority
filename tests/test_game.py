@@ -1,10 +1,17 @@
 """
 Unit tests for game.py: ActionProfile, Metric, Player, PosetalGame, best_response, and induced preorder functions.
 """
-import unittest
-from typing import Dict
 
-from learning_priority import PartialOrder, ActionProfile, Metric, PosetalGame, Player, best_response
+import unittest
+
+from learning_priority import (
+    ActionProfile,
+    Metric,
+    PartialOrder,
+    Player,
+    PosetalGame,
+    best_response,
+)
 
 
 class TestActionProfile(unittest.TestCase):
@@ -23,6 +30,7 @@ class TestMetric(unittest.TestCase):
     def test_evaluate(self):
         def payoff(ap: ActionProfile) -> float:
             return 1.0 if ap["P1"] == "A" else 0.0
+
         m = Metric("Payoff", payoff)
         apA = ActionProfile({"P1": "A"})
         apB = ActionProfile({"P1": "B"})
@@ -35,8 +43,10 @@ class TestPlayer(unittest.TestCase):
         # Define two metrics
         def m1(ap: ActionProfile) -> float:
             return 1.0
+
         def m2(ap: ActionProfile) -> float:
             return 0.5
+
         M1 = Metric("M1", m1)
         M2 = Metric("M2", m2)
         # Preference over metric names
@@ -57,8 +67,10 @@ class TestPosetalGame(unittest.TestCase):
         def p1_payoff(ap: ActionProfile) -> float:
             # prefers matching actions
             return 1.0 if ap["P1"] == ap["P2"] else 0.0
+
         def p2_payoff(ap: ActionProfile) -> float:
             return 1.0 if ap["P1"] == ap["P2"] else 0.0
+
         M1 = Metric("Payoff", p1_payoff)
         M2 = Metric("Payoff", p2_payoff)
         pref1 = PartialOrder({"Payoff"}, {("Payoff", "Payoff")})
@@ -113,4 +125,4 @@ class TestPosetalGame(unittest.TestCase):
 
 
 if __name__ == "__main__":
-    unittest.main(argv=[''], verbosity=2, exit=False)
+    unittest.main(argv=[""], verbosity=2, exit=False)

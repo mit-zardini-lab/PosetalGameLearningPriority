@@ -4,8 +4,7 @@ from itertools import product
 from typing import Dict, List, Set
 
 import networkx as nx
-
-from learning_priority import PreOrder, PartialOrder, maximal_elements
+from learning_priority import PartialOrder, PreOrder, maximal_elements
 from learning_priority.game.action_profile import ActionProfile
 from learning_priority.game.player import Player
 
@@ -14,6 +13,7 @@ class PosetalGame:
     """
     Represents a posetal game with multiple players.
     """
+
     player_ids: List[str]
     players: List[Player]
     player_dict: Dict[str, Player]
@@ -41,7 +41,8 @@ class PosetalGame:
         self.induced_pre_order_for_players = {}
         for player in players:
             self.induced_pre_order_for_players[player.player_id] = self.induced_preorder_action_profiles(
-                player.player_id)
+                player.player_id
+            )
 
     def get_player_by_id(self, player_id: str) -> Player:
         """Get a player by ID."""
@@ -55,10 +56,7 @@ class PosetalGame:
             Dictionary mapping metric names to their values
         """
         player = self.get_player_by_id(player_id)
-        return {
-            metric.name: metric.evaluate(action_profile)
-            for metric in player.metrics
-        }
+        return {metric.name: metric.evaluate(action_profile) for metric in player.metrics}
 
     def induced_preorder_action_profiles(self, player_id: str) -> PreOrder:
         """
@@ -123,7 +121,7 @@ def game_from_preference_dict(base_game: PosetalGame, preference_dict: Dict[str,
                 player_id=player.player_id,
                 actions=player.actions,
                 metrics=player.metrics,
-                preference=new_pref
+                preference=new_pref,
             )
             new_players.append(new_player)
     return PosetalGame(new_players)
@@ -140,8 +138,9 @@ def best_response(player: Player, other_players_actions: ActionProfile, game: Po
     Returns:
         Set of best response actions for the player
     """
-    induced_preorder_over_action_profiles = game.induced_preorder_actions_of_player(player.player_id,
-                                                                                    other_players_actions)
+    induced_preorder_over_action_profiles = game.induced_preorder_actions_of_player(
+        player.player_id, other_players_actions
+    )
     # Find maximal elements in the induced pre-order
     maximal_aps = maximal_elements(induced_preorder_over_action_profiles)
     # Extract the actions of the player from the maximal action profiles
@@ -156,9 +155,9 @@ def _check_induced_leq(player: Player, ap1: ActionProfile, ap2: ActionProfile) -
     Check if action profile ap1 <= ap2 according to the induced pre-order.
     """
     # Build a DiGraph representing metric comparisons
-    LESS = 'LESS'
-    EQUAL = 'EQUAL'
-    GREATER = 'GREATER'
+    LESS = "LESS"
+    EQUAL = "EQUAL"
+    GREATER = "GREATER"
     metric_comparison_results: Dict[str, str] = {}
     for metric in player.metrics:
         val1 = metric.evaluate(ap1)
@@ -179,8 +178,8 @@ def _check_induced_leq(player: Player, ap1: ActionProfile, ap2: ActionProfile) -
             G.add_edge(a, b)
 
     # Now check if there is a path from any GREATER node to any LESS node
-    greater_nodes = set(n for n, attr in G.nodes(data=True) if attr['comparison_result'] == GREATER)
-    less_nodes = set(n for n, attr in G.nodes(data=True) if attr['comparison_result'] == LESS)
+    greater_nodes = set(n for n, attr in G.nodes(data=True) if attr["comparison_result"] == GREATER)
+    less_nodes = set(n for n, attr in G.nodes(data=True) if attr["comparison_result"] == LESS)
     ancestors_of_less = set()
     for ln in less_nodes:
         ancestors_of_less.update(nx.ancestors(G, ln))

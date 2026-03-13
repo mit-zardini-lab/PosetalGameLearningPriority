@@ -8,16 +8,13 @@ class Player:
     """
     Represents a player in a posetal game.
     """
+
     player_id: str
     actions: FrozenSet[str]
     metrics: FrozenSet[Metric]
     preference: PartialOrder  # Partial order over metric names
 
-    def __init__(self,
-                 player_id: str,
-                 actions,
-                 metrics,
-                 preference: PartialOrder):
+    def __init__(self, player_id: str, actions, metrics, preference: PartialOrder):
         """
         Initialize a player.
 

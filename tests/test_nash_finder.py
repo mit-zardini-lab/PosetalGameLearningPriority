@@ -1,18 +1,20 @@
 """
 Unit tests for nash_finder.py
 """
+
 import unittest
 
-from learning_priority import PartialOrder, PosetalGame, ActionProfile, Metric, Player
+from learning_priority import ActionProfile, Metric, PartialOrder, Player, PosetalGame
 from learning_priority.nash_finder import (
-    is_pure_nash_equilibrium,
-    find_pure_nash_equilibria,
     find_admissible_nash_equilibria,
+    find_pure_nash_equilibria,
+    is_pure_nash_equilibrium,
 )
 
 
 def build_coordination_game() -> PosetalGame:
     """Two-player coordination game: both prefer matching actions."""
+
     def p1_payoff(ap: ActionProfile) -> float:
         return 1.0 if ap["P1"] == ap["P2"] else 0.0
 
@@ -70,6 +72,7 @@ class TestNashFinderCoordination(unittest.TestCase):
 
 def build_asymmetric_game() -> PosetalGame:
     """An asymmetric game where one equilibrium dominates the other for both players."""
+
     # Player 1 prefers A regardless; player 2 prefers A if P1 chooses A, else B
     def p1_metric(ap: ActionProfile) -> float:
         return 1.0 if ap["P1"] == "A" else 0.0
@@ -111,4 +114,4 @@ class TestNashFinderAdmissible(unittest.TestCase):
 
 
 if __name__ == "__main__":
-    unittest.main(argv=[''], verbosity=2, exit=False)
+    unittest.main(argv=[""], verbosity=2, exit=False)

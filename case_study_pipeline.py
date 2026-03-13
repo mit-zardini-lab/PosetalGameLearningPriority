@@ -1,16 +1,14 @@
-import random
 import itertools
-import matplotlib.pyplot as plt
-from collections import defaultdict
+import random
 from typing import Dict
 
+import matplotlib.pyplot as plt
 from learning_priority import Metric, Player, PosetalGame
-from learning_priority.orders import PartialOrder
 from learning_priority.learning import (
-    PreferenceBelief,
-    WeightedVotingPureNEProbability,
-    WeightedVotingPureNEMax,
     LearningFramework,
+    PreferenceBelief,
+    WeightedVotingPureNEMax,
+    WeightedVotingPureNEProbability,
 )
 from learning_priority.order_of_priority import all_partial_orders
 
@@ -27,8 +25,10 @@ def generate_random_metrics(target_player_id: str, actions: Dict[str, set], num_
         payoff_map = {}
         for ap in all_profiles:
             payoff_map[ap] = random.uniform(0, 1)
+
         def make_metric_func(payoff_map):
             return lambda ap: payoff_map[tuple(ap[pid] for pid in player_ids)]
+
         metrics.append(Metric(f"{target_player_id}M{m+1}", make_metric_func(payoff_map)))
     return metrics
 
@@ -50,7 +50,12 @@ def build_single_player(player_id, actions: Dict[str, set], num_metrics, max_pre
     if len(possible_prefs) > max_preferences:
         possible_prefs = random.sample(possible_prefs, max_preferences)
     true_preference = random.choice(possible_prefs)
-    player = Player(player_id, actions=set(actions[player_id]), metrics=set(metrics), preference=true_preference)
+    player = Player(
+        player_id,
+        actions=set(actions[player_id]),
+        metrics=set(metrics),
+        preference=true_preference,
+    )
     return player, true_preference, possible_prefs
 
 
@@ -85,7 +90,9 @@ def run_case_study(I=3, A=2, M=2, max_preferences=10, steps=20, seed=42):
     ]:
         algorithms = {pid: AlgClass() for pid in player_ids}
         lf = LearningFramework(game, prior, algorithms)
-        belief_trajectories = {pid: {pref: [prior[pid].belief.get(pref, 0.0)] for pref in possible_prefs[pid]} for pid in player_ids}
+        belief_trajectories = {
+            pid: {pref: [prior[pid].belief.get(pref, 0.0)] for pref in possible_prefs[pid]} for pid in player_ids
+        }
         for step in range(steps):
             lf.run_iteration()
             for pid in player_ids:
@@ -96,7 +103,16 @@ def run_case_study(I=3, A=2, M=2, max_preferences=10, steps=20, seed=42):
     return results, player_ids, game
 
 
-def plot_belief_trajectories(results, player_ids, steps=20, print_title=True, print_legend=True, simple_tilte=False, simple_legend=False, algo_name=None):
+def plot_belief_trajectories(
+    results,
+    player_ids,
+    steps=20,
+    print_title=True,
+    print_legend=True,
+    simple_tilte=False,
+    simple_legend=False,
+    algo_name=None,
+):
     """
     Plot belief trajectories per player for each algorithm.
     Adapts to per-player preference sets and variable trajectory lengths.
@@ -104,7 +120,7 @@ def plot_belief_trajectories(results, player_ids, steps=20, print_title=True, pr
     if algo_name:
         results = {algo_name: results[algo_name]}
     for alg_name, (belief_trajectories, true_prefs, possible_prefs) in results.items():
-        fig, axes = plt.subplots(len(player_ids), 1, figsize=(10, 3.2*len(player_ids)), sharex=True)
+        fig, axes = plt.subplots(len(player_ids), 1, figsize=(10, 3.2 * len(player_ids)), sharex=True)
         if len(player_ids) == 1:
             axes = [axes]
         for i, pid in enumerate(player_ids):
@@ -124,9 +140,13 @@ def plot_belief_trajectories(results, player_ids, steps=20, print_title=True, pr
                 # Safely retrieve trajectory; default to zeros if missing
                 y = belief_trajectories[pid].get(pref, [0.0] * (recorded_steps or steps))
                 if not simple_legend:
-                    ax.plot(x[:len(y)], y, label=str(pref))
+                    ax.plot(x[: len(y)], y, label=str(pref))
                 else:
-                    ax.plot(x[:len(y)], y, label=f"Pref {possible_prefs[pid].index(pref)+1}")
+                    ax.plot(
+                        x[: len(y)],
+                        y,
+                        label=f"Pref {possible_prefs[pid].index(pref)+1}",
+                    )
             if print_title:
                 if not simple_tilte:
                     ax.set_title(f"Player {pid} (True pref: {true_prefs[pid]})")
@@ -135,19 +155,20 @@ def plot_belief_trajectories(results, player_ids, steps=20, print_title=True, pr
             ax.set_ylabel("Belief")
             # Place legend outside to avoid clutter when many prefs exist
             if print_legend:
-                ax.legend(fontsize='small', bbox_to_anchor=(1.02, 1), loc='upper left', ncol=1)
+                ax.legend(fontsize="small", bbox_to_anchor=(1.02, 1), loc="upper left", ncol=1)
 
         axes[-1].set_xlabel("Step")
         fig.suptitle(f"Belief Trajectories ({alg_name} algorithm)")
         plt.tight_layout(rect=(0, 0, 1, 0.96))
         plt.show()
-        
+
     return fig, axes
 
 
 def main():
     results, player_ids, true_game = run_case_study(I=3, A=2, M=2, steps=20, seed=42)
     plot_belief_trajectories(results, player_ids, steps=20)
+
 
 if __name__ == "__main__":
     main()

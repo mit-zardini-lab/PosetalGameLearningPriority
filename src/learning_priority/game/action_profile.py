@@ -7,6 +7,7 @@ class ActionProfile:
     """
     Represents an action profile (tuple of actions for all players).
     """
+
     action_profile: Dict[str, str]  # Mapping from player_id to action
 
     def __getitem__(self, player_id: str) -> str:

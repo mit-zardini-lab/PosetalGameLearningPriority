@@ -2,16 +2,20 @@
 Unit tests for the LearningPriority framework.
 """
 
-import unittest
-import sys
 import os
+import sys
+import unittest
 
 # Add the project root to the path to import LearningPriority
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.dirname(__file__))))
 
 from learning_priority import (
-    PartialOrder, PreOrder, minimal_elements, maximal_elements, total_order_from_list,
-    all_partial_orders
+    PartialOrder,
+    PreOrder,
+    all_partial_orders,
+    maximal_elements,
+    minimal_elements,
+    total_order_from_list,
 )
 
 
@@ -69,7 +73,7 @@ class TestPreOrderClass(unittest.TestCase):
         self.assertFalse(preorder.less(2, 1))
         self.assertTrue(preorder.leq(2, 2))
         self.assertFalse(preorder.less(2, 2))
-    
+
     def test_partial_order_from_total_order(self):
         """Test building a partial order from a total order list."""
         elements = [1, 2, 3]
@@ -78,7 +82,7 @@ class TestPreOrderClass(unittest.TestCase):
         self.assertTrue(total_preorder.leq(2, 3))
         self.assertTrue(total_preorder.leq(1, 3))
         self.assertFalse(total_preorder.leq(3, 1))
-    
+
     def test_pre_order_from_subset(self):
         """Test building a pre-order from a subset of its elements."""
         elements = {1, 2, 3, 4}
@@ -147,10 +151,17 @@ class TestExtremaElements(unittest.TestCase):
     def test_minimal_elements_partial_order(self):
         """Test minimal elements in partial order."""
         elements = {1, 2, 3}
-        relations = {(1, 1), (2, 2), (3, 3), (1, 2), (1, 3)}  # 1 minimal, 2 and 3 incomparable
+        relations = {
+            (1, 1),
+            (2, 2),
+            (3, 3),
+            (1, 2),
+            (1, 3),
+        }  # 1 minimal, 2 and 3 incomparable
         poset = PartialOrder(elements, relations)
         minimals = minimal_elements(poset)
         self.assertEqual(minimals, {1})
+
 
 class TestOrderOfPriority(unittest.TestCase):
     """Tests for all_partial_orders function."""
@@ -172,30 +183,30 @@ class TestOrderOfPriority(unittest.TestCase):
         for relation in relations_sets:
             self.assertIn(relation, expected_relations)
 
-        elements = {'a', 'b', 'c'}
+        elements = {"a", "b", "c"}
         posets = list(all_partial_orders(elements))
         # There are 19 partial orders on a 3-element set
         self.assertEqual(len(posets), 19)
         expected_relations = [
             {(a, a) for a in elements},  # No relations
-            {(a, a) for a in elements} | {('a', 'b')},
-            {(a, a) for a in elements} | {('a', 'c')},
-            {(a, a) for a in elements} | {('b', 'c')},
-            {(a, a) for a in elements} | {('b', 'a')},
-            {(a, a) for a in elements} | {('c', 'a')},
-            {(a, a) for a in elements} | {('c', 'b')},
-            {(a, a) for a in elements} | {('a', 'b'), ('b', 'c'), ('a', 'c')},
-            {(a, a) for a in elements} | {('a', 'c'), ('c', 'b'), ('a', 'b')},
-            {(a, a) for a in elements} | {('b', 'a'), ('a', 'c'), ('b', 'c')},
-            {(a, a) for a in elements} | {('b', 'c'), ('c', 'a'), ('b', 'a')},
-            {(a, a) for a in elements} | {('c', 'a'), ('a', 'b'), ('c', 'b')},
-            {(a, a) for a in elements} | {('c', 'b'), ('b', 'a'), ('c', 'a')},
-            {(a, a) for a in elements} | {('a', 'b'), ('a', 'c')},
-            {(a, a) for a in elements} | {('b', 'a'), ('b', 'c')},
-            {(a, a) for a in elements} | {('c', 'a'), ('c', 'b')},
-            {(a, a) for a in elements} | {('b', 'a'), ('c', 'a')},
-            {(a, a) for a in elements} | {('a', 'b'), ('c', 'b')},
-            {(a, a) for a in elements} | {('a', 'c'), ('b', 'c')},
+            {(a, a) for a in elements} | {("a", "b")},
+            {(a, a) for a in elements} | {("a", "c")},
+            {(a, a) for a in elements} | {("b", "c")},
+            {(a, a) for a in elements} | {("b", "a")},
+            {(a, a) for a in elements} | {("c", "a")},
+            {(a, a) for a in elements} | {("c", "b")},
+            {(a, a) for a in elements} | {("a", "b"), ("b", "c"), ("a", "c")},
+            {(a, a) for a in elements} | {("a", "c"), ("c", "b"), ("a", "b")},
+            {(a, a) for a in elements} | {("b", "a"), ("a", "c"), ("b", "c")},
+            {(a, a) for a in elements} | {("b", "c"), ("c", "a"), ("b", "a")},
+            {(a, a) for a in elements} | {("c", "a"), ("a", "b"), ("c", "b")},
+            {(a, a) for a in elements} | {("c", "b"), ("b", "a"), ("c", "a")},
+            {(a, a) for a in elements} | {("a", "b"), ("a", "c")},
+            {(a, a) for a in elements} | {("b", "a"), ("b", "c")},
+            {(a, a) for a in elements} | {("c", "a"), ("c", "b")},
+            {(a, a) for a in elements} | {("b", "a"), ("c", "a")},
+            {(a, a) for a in elements} | {("a", "b"), ("c", "b")},
+            {(a, a) for a in elements} | {("a", "c"), ("b", "c")},
         ]
         relations_sets = [poset.relations for poset in posets]
         for expected in expected_relations:
@@ -203,12 +214,12 @@ class TestOrderOfPriority(unittest.TestCase):
         for relation in relations_sets:
             self.assertIn(relation, expected_relations)
 
-        elements = {'a', 'b', 'c', 'd'}
+        elements = {"a", "b", "c", "d"}
         posets = list(all_partial_orders(elements))
         # There are 219 partial orders on a 4-element set
         self.assertEqual(len(posets), 219)
 
-        elements = {'a', 'b', 'c', 'd', 'e'}
+        elements = {"a", "b", "c", "d", "e"}
         posets = list(all_partial_orders(elements))
         # There are 4231 partial orders on a 5-element set
         self.assertEqual(len(posets), 4231)
@@ -216,7 +227,7 @@ class TestOrderOfPriority(unittest.TestCase):
 
 def run_tests():
     """Run all tests."""
-    unittest.main(argv=[''], verbosity=2, exit=False)
+    unittest.main(argv=[""], verbosity=2, exit=False)
 
 
 if __name__ == "__main__":

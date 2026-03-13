@@ -14,8 +14,17 @@ dependencies = [
 dev = [
     "pytest>=9.0.2",
     "ipykernel>=7.2.0",
+    "pre-commit>=4.5.1",
 ]
 
 [build-system]
 requires = ["uv_build>=0.9.28,<0.10.0"]
 build-backend = "uv_build"
+
+[tool.ruff]
+line-length = 120
+indent-width = 4
+format.quote-style = "double"
+target-version = "py311"
+lint.ignore = ["E203", "E741", "F401"]
+lint.select = ["E4", "E7", "E9", "F", "I"]

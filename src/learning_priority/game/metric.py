@@ -9,6 +9,7 @@ class Metric:
 
     A metric maps action profiles to real-valued outcomes.
     """
+
     name: str
     outcome_function: Callable[[ActionProfile], float]
 
