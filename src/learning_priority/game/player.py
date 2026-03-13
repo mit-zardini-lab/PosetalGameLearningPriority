@@ -1,7 +1,7 @@
 from typing import FrozenSet
 
-from learning_priority import PartialOrder
 from learning_priority.game.metric import Metric
+from learning_priority.orders import PartialOrder
 
 
 class Player:

@@ -4,9 +4,9 @@ from itertools import product
 from typing import Dict, List, Set
 
 import networkx as nx
-from learning_priority import PartialOrder, PreOrder, maximal_elements
 from learning_priority.game.action_profile import ActionProfile
 from learning_priority.game.player import Player
+from learning_priority.orders import PartialOrder, PreOrder, SupportsPreOrder, maximal_elements
 
 
 class PosetalGame:
