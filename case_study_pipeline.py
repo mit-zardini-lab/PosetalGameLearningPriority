@@ -4,7 +4,7 @@ import matplotlib.pyplot as plt
 from collections import defaultdict
 from typing import Dict
 
-from learning_priority.game import PosetalGame, Player, Metric, ActionProfile
+from learning_priority import Metric, Player, PosetalGame
 from learning_priority.orders import PartialOrder
 from learning_priority.learning import (
     PreferenceBelief,

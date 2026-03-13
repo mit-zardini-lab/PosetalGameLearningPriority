@@ -4,8 +4,7 @@ Unit tests for game.py: ActionProfile, Metric, Player, PosetalGame, best_respons
 import unittest
 from typing import Dict
 
-from learning_priority import PartialOrder
-from learning_priority.game import ActionProfile, Metric, Player, PosetalGame, best_response
+from learning_priority import PartialOrder, ActionProfile, Metric, PosetalGame, Player, best_response
 
 
 class TestActionProfile(unittest.TestCase):

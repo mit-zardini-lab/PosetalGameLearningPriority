@@ -3,8 +3,7 @@ Unit tests for nash_finder.py
 """
 import unittest
 
-from learning_priority import PartialOrder
-from learning_priority.game import ActionProfile, Metric, Player, PosetalGame
+from learning_priority import PartialOrder, PosetalGame, ActionProfile, Metric, Player
 from learning_priority.nash_finder import (
     is_pure_nash_equilibrium,
     find_pure_nash_equilibria,

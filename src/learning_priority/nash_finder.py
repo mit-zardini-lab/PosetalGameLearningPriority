@@ -4,10 +4,21 @@ Algorithms for finding Nash equilibria in posetal games.
 from typing import Dict, List, Set, Tuple, Optional
 from itertools import product
 
-
+from .game.action_profile import ActionProfile
+from .game.game import PosetalGame, game_from_preference_dict, best_response
 from .orders import PartialOrder
-from .game import PosetalGame, Player, best_response, ActionProfile, game_from_preference_dict
 
+def find_pure_nash_equilibria_with_preferences(
+        base_game: PosetalGame,
+        preference_dict: Dict[str, PartialOrder]
+    ) -> Set[ActionProfile]:
+    """
+    Find all pure Nash equilibria in the posetal game constructed from the base game
+    and the given preference dictionary.
+    """
+    # Construct the game with the specified preferences
+    game = game_from_preference_dict(base_game, preference_dict)
+    return find_pure_nash_equilibria(game)
 
 def find_admissible_nash_equilibria_with_preferences(
         base_game: PosetalGame,
@@ -48,6 +59,7 @@ def find_pure_nash_equilibria(game: PosetalGame) -> Set[ActionProfile]:
     equilibria: Set[ActionProfile] = set()
 
     for action_profile in game.action_profiles:
+        # print(f"Checking action profile: {action_profile}")
         if is_pure_nash_equilibrium(game, action_profile):
             equilibria.add(action_profile)
 

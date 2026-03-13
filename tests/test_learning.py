@@ -4,8 +4,8 @@ Unit tests for learning.py
 import unittest
 from typing import Dict, Set
 
+from learning_priority import PosetalGame, ActionProfile, Metric, Player
 from learning_priority.orders import PartialOrder
-from learning_priority.game import ActionProfile, Metric, Player, PosetalGame
 from learning_priority.learning import (
     PreferenceBelief,
     update_belief,

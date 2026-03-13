@@ -7,8 +7,9 @@ import warnings
 from typing import Dict, List, Set, Tuple, Optional, Callable
 from itertools import product
 
-
-from .game import PosetalGame, Player, ActionProfile, best_response
+from .game.action_profile import ActionProfile
+from .game.game import PosetalGame
+from .game.player import Player
 from .orders import PreOrder, PartialOrder
 from .nash_finder import find_admissible_nash_equilibria_with_preferences
 
