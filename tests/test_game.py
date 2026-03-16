@@ -97,7 +97,7 @@ class TestPosetalGame(unittest.TestCase):
         self.assertEqual(set(po.elements), set(game.action_profiles))
         # relation reflexivity
         for ap in game.action_profiles:
-            self.assertIn((ap, ap), po.relations)
+            self.assertTrue(po.leq(ap, ap))
 
     def test_induced_preorder_actions_of_player(self):
         game = self._build_simple_game()

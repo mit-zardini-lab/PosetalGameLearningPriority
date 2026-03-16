@@ -4,9 +4,10 @@ from typing import Any, Set, Tuple
 
 import networkx as nx
 from learning_priority.orders.pre_order import PreOrder
+from learning_priority.orders.protocols import SupportsPartialOrder
 
 
-class PartialOrder(PreOrder):
+class PartialOrder(PreOrder, SupportsPartialOrder):
     """
     Represents a partial order (reflexive, transitive, antisymmetric).
     """

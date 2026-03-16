@@ -1,11 +1,12 @@
 from __future__ import annotations
 
-from typing import Any, List, Set, Tuple
+from typing import Any, FrozenSet, List, Set, Tuple
 
 import networkx as nx
+from learning_priority.orders.protocols import SupportsPreOrder
 
 
-class PreOrder:
+class PreOrder(SupportsPreOrder):
     """
     Represents a pre-order (reflexive and transitive relation).
     Stored as a dictionary of comparable pairs.
@@ -54,31 +55,19 @@ class PreOrder:
         """Check if a <= b"""
         return (a, b) in self.graph.edges
 
-    def less(self, a: Any, b: Any) -> bool:
-        """Check if a < b (strict)"""
-        return self.leq(a, b) and not self.leq(b, a)
-
-    def geq(self, a: Any, b: Any) -> bool:
-        """Check if a >= b"""
-        return self.leq(b, a)
-
-    def greater(self, a: Any, b: Any) -> bool:
-        """Check if a > b (strict)"""
-        return self.less(b, a)
-
-    def minimal_elements(self) -> Set[Any]:
+    def minimal_elements(self) -> FrozenSet[Any]:
         """Return the set of minimal elements in the pre-order."""
         minimals = set()
         for node in _source_nodes(self.hasse_diagram):
             minimals.update(node)
-        return minimals
+        return frozenset(minimals)
 
-    def maximal_elements(self) -> Set[Any]:
+    def maximal_elements(self) -> FrozenSet[Any]:
         """Return the set of maximal elements in the pre-order."""
         maximals = set()
         for node in _terminal_nodes(self.hasse_diagram):
             maximals.update(node)
-        return maximals
+        return frozenset(maximals)
 
     def __hash__(self):
         return hash(tuple([frozenset(self.elements), frozenset(self.relations)]))
