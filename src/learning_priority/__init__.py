@@ -25,8 +25,6 @@ from .orders import (
     PartialOrder,
     PreOrder,
     completions_of_poset,
-    maximal_elements,
-    minimal_elements,
     total_order_from_list,
 )
 

@@ -6,7 +6,7 @@ from typing import Dict, List, Set
 import networkx as nx
 from learning_priority.game.action_profile import ActionProfile
 from learning_priority.game.player import Player
-from learning_priority.orders import PartialOrder, PreOrder, maximal_elements
+from learning_priority.orders import PartialOrder, PreOrder
 
 
 class PosetalGame:
@@ -142,7 +142,7 @@ def best_response(player: Player, other_players_actions: ActionProfile, game: Po
         player.player_id, other_players_actions
     )
     # Find maximal elements in the induced pre-order
-    maximal_aps = maximal_elements(induced_preorder_over_action_profiles)
+    maximal_aps = induced_preorder_over_action_profiles.maximal_elements()
     # Extract the actions of the player from the maximal action profiles
     best_responses = set()
     for ap in maximal_aps:

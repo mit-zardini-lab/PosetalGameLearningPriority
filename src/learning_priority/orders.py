@@ -4,7 +4,6 @@ Module for handling pre-orders and partial orders.
 
 from __future__ import annotations
 
-from itertools import combinations, permutations
 from typing import Any, Iterator, List, Set, Tuple
 
 import networkx as nx
@@ -23,7 +22,15 @@ class PreOrder:
         self.graph = nx.transitive_closure(graph, reflexive=True)
         # We built the reflexive-transitive closure
         # thus, checking whether the relation is reflexive and transitive is unnecessary
-        self._build_hasse_diagram()
+
+        # Build the Hasse diagram for the pre-order
+        # compute equivalence class by determining the component graph aka the condensation
+        condensed = nx.condensation(self.graph)
+        labeled_with_members = nx.relabel_nodes(
+            condensed, lambda n: frozenset(condensed.nodes[n]["members"]), copy=False
+        )
+        # compute transitive reduction to get the Hasse diagram
+        self.hasse_diagram = nx.transitive_reduction(labeled_with_members)
 
     @staticmethod
     def from_elements_and_relations(elements: Set[Any], relations: Set[Tuple[Any, Any]]) -> PreOrder:
@@ -63,15 +70,19 @@ class PreOrder:
         """Check if a > b (strict)"""
         return self.less(b, a)
 
-    def _build_hasse_diagram(self):
-        """Build the Hasse diagram for the pre-order."""
-        # compute equivalence class by determining the component graph aka the condensation
-        condensed = nx.condensation(self.graph)
-        labeled_with_members = nx.relabel_nodes(
-            condensed, lambda n: frozenset(condensed.nodes[n]["members"]), copy=False
-        )
-        # compute transitive reduction to get the Hasse diagram
-        self.hasse_diagram = nx.transitive_reduction(labeled_with_members)
+    def minimal_elements(self) -> Set[Any]:
+        """Return the set of minimal elements in the pre-order."""
+        minimals = set()
+        for node in _source_nodes(self.hasse_diagram):
+            minimals.update(node)
+        return minimals
+
+    def maximal_elements(self) -> Set[Any]:
+        """Return the set of maximal elements in the pre-order."""
+        maximals = set()
+        for node in _terminal_nodes(self.hasse_diagram):
+            maximals.update(node)
+        return maximals
 
     def __hash__(self):
         return hash(tuple([frozenset(self.elements), frozenset(self.relations)]))
@@ -137,30 +148,8 @@ def total_order_from_list(elements: List[Any]) -> PartialOrder:
     """
     Create a total order from a list (first element is smallest).
     """
-    relations = set()
-    for a, b in zip(elements[:-1], elements[1:], strict=True):
-        relations.add((a, b))
+    relations = set(zip(elements[:-1], elements[1:], strict=True))
     return PartialOrder.from_elements_and_relations(set(elements), relations)
-
-
-def minimal_elements(poset: PreOrder) -> Set[Any]:
-    """
-    Find minimal elements in a pre-order/partial order.
-    """
-    minimals = set()
-    for node in _source_nodes(poset.hasse_diagram):
-        minimals.update(node)
-    return minimals
-
-
-def maximal_elements(poset: PreOrder) -> Set[Any]:
-    """
-    Find maximal elements in a pre-order/partial order.
-    """
-    maximals = set()
-    for node in _terminal_nodes(poset.hasse_diagram):
-        maximals.update(node)
-    return maximals
 
 
 def completions_of_poset(poset: PartialOrder) -> Iterator[PartialOrder]:

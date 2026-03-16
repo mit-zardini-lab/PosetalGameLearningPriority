@@ -13,8 +13,6 @@ from learning_priority import (
     PartialOrder,
     PreOrder,
     all_partial_orders,
-    maximal_elements,
-    minimal_elements,
     total_order_from_list,
 )
 
@@ -130,14 +128,14 @@ class TestExtremaElements(unittest.TestCase):
         """Test maximal elements in total order."""
         elements = [1, 2, 3]
         poset = total_order_from_list(elements)
-        maximals = maximal_elements(poset)
+        maximals = poset.maximal_elements()
         self.assertEqual(maximals, {3})
 
     def test_minimal_elements_total_order(self):
         """Test minimal elements in total order."""
         elements = [1, 2, 3]
         poset = total_order_from_list(elements)
-        minimals = minimal_elements(poset)
+        minimals = poset.minimal_elements()
         self.assertEqual(minimals, {1})
 
     def test_maximal_elements_partial_order(self):
@@ -145,7 +143,7 @@ class TestExtremaElements(unittest.TestCase):
         elements = {1, 2, 3}
         relations = {(1, 1), (2, 2), (3, 3), (1, 2), (1, 3)}  # 2 and 3 incomparable
         poset = PartialOrder.from_elements_and_relations(elements, relations)
-        maximals = maximal_elements(poset)
+        maximals = poset.maximal_elements()
         self.assertEqual(maximals, {2, 3})
 
     def test_minimal_elements_partial_order(self):
@@ -159,7 +157,7 @@ class TestExtremaElements(unittest.TestCase):
             (1, 3),
         }  # 1 minimal, 2 and 3 incomparable
         poset = PartialOrder.from_elements_and_relations(elements, relations)
-        minimals = minimal_elements(poset)
+        minimals = poset.minimal_elements()
         self.assertEqual(minimals, {1})
 
 
