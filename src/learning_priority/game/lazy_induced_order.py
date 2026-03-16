@@ -71,25 +71,29 @@ class LazyInducedPreOrder:
         """
         hasse = self._preference.hasse_diagram
 
-        closed_nodes = {}
-        open_nodes = {n for n in hasse.nodes if hasse.out_degree(n) == 0}
+        dominated = set()
+        topo_nodes = list(reversed(list(nx.topological_sort(hasse))))
 
-        while open_nodes:
-            node = open_nodes.pop()
+        for node in topo_nodes:
+            if node in dominated:
+                continue
+
             assert len(node) == 1
             metric_name = next(iter(node))
             val1 = self._metrics[metric_name].evaluate(ap1)
             val2 = self._metrics[metric_name].evaluate(ap2)
+
             if val1 < val2:
-                # ap2 is strictly greater than ap1, so we complete the path and don't need to check further
-                closed_nodes[node] = -1
+                # ap2 is strictly greater than ap1
+                # all nodes reachable from this node are dominated, so we do not need to check them anymore
+                dominated.update(nx.ancestors(hasse, node))
             elif val1 > val2:
-                # ap1 is strictly greater than ap2, so we have found a counterexample and can stop
-                closed_nodes[node] = 1
+                # ap1 is strictly greater than ap2
+                # since we go in reverse topological order, this node cannot be dominated
+                # thus, we have found a counterexample and can stop
                 return False
             else:
-                # ap1 and ap2 are equal on this metric, so we need to keep checking the predecessors
-                closed_nodes[node] = 0
-                # add all unclosed predecessors to open
-                open_nodes.update(pred for pred in hasse.predecessors(node) if pred not in closed_nodes)
+                # ap1 and ap2 are equal on this metric
+                # we need to keep checking the predecessors
+                pass
         return True
