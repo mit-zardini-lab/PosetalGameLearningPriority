@@ -22,11 +22,11 @@ from .nash_finder import (
 )
 from .order_of_priority import all_partial_orders
 from .orders import (
-    PartialOrder,
-    PreOrder,
     completions_of_poset,
     total_order_from_list,
 )
+from .orders.partial_order import PartialOrder
+from .orders.pre_order import PreOrder
 
 # __all__ = [
 #     'PartialOrder',
