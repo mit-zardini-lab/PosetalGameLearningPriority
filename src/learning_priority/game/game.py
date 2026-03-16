@@ -7,6 +7,8 @@ import networkx as nx
 from learning_priority.game.action_profile import ActionProfile
 from learning_priority.game.player import Player
 from learning_priority.orders import PartialOrder, PreOrder
+from learning_priority.orders.lazy_induced_pre_order import LazyInducedPreOrder
+from learning_priority.orders.protocols import SupportsPreOrder
 
 
 class PosetalGame:
@@ -19,7 +21,7 @@ class PosetalGame:
     player_dict: Dict[str, Player]
 
     action_profiles: List[ActionProfile]
-    induced_pre_order_for_players: Dict[str, PreOrder]  # induced pre-order for each player over action profiles
+    induced_pre_order_for_players: Dict[str, SupportsPreOrder]  # induced pre-order for each player over action profiles
 
     def __init__(self, players: List[Player]):
         """
@@ -58,7 +60,7 @@ class PosetalGame:
         player = self.get_player_by_id(player_id)
         return {metric.name: metric.evaluate(action_profile) for metric in player.metrics}
 
-    def induced_preorder_action_profiles(self, player_id: str) -> PreOrder:
+    def induced_preorder_action_profiles(self, player_id: str) -> SupportsPreOrder:
         """
         Compute the induced pre-order over action profiles for a player.
 
@@ -69,16 +71,12 @@ class PosetalGame:
         # Create element names from action profiles
         elements = set(self.action_profiles)
 
-        relations = set()
-
-        for ap1, ap2 in product(self.action_profiles, repeat=2):
-            if _check_induced_leq(player, ap1, ap2):
-                relations.add((ap1, ap2))
-
-        return PreOrder.from_elements_and_relations(elements, relations)
+        return LazyInducedPreOrder(elements, player.metrics, player.preference)
 
     @functools.cache
-    def induced_preorder_actions_of_player(self, player_id: str, other_players_actions: ActionProfile) -> PreOrder:
+    def induced_preorder_actions_of_player(
+        self, player_id: str, other_players_actions: ActionProfile
+    ) -> SupportsPreOrder:
         """
         Compute the induced pre-order over the actions of a player given fixed actions of other players.
 
@@ -148,42 +146,3 @@ def best_response(player: Player, other_players_actions: ActionProfile, game: Po
     for ap in maximal_aps:
         best_responses.add(ap[player.player_id])
     return best_responses
-
-
-def _check_induced_leq(player: Player, ap1: ActionProfile, ap2: ActionProfile) -> bool:
-    """
-    Check if action profile ap1 <= ap2 according to the induced pre-order.
-    """
-    # Build a DiGraph representing metric comparisons
-    LESS = "LESS"
-    EQUAL = "EQUAL"
-    GREATER = "GREATER"
-    metric_comparison_results: Dict[str, str] = {}
-    for metric in player.metrics:
-        val1 = metric.evaluate(ap1)
-        val2 = metric.evaluate(ap2)
-        if val1 < val2:
-            metric_comparison_results[metric.name] = LESS
-        elif val1 > val2:
-            metric_comparison_results[metric.name] = GREATER
-        else:
-            metric_comparison_results[metric.name] = EQUAL
-    G = nx.DiGraph()
-    # Add nodes, with the comparison results as attributes
-    for metric_name, comparison_result in metric_comparison_results.items():
-        G.add_node(metric_name, comparison_result=comparison_result)
-    # Add edges according to player's preference
-    for a, b in product(player.preference.elements, repeat=2):
-        if player.preference.less(a, b):
-            G.add_edge(a, b)
-
-    # Now check if there is a path from any GREATER node to any LESS node
-    greater_nodes = set(n for n, attr in G.nodes(data=True) if attr["comparison_result"] == GREATER)
-    less_nodes = set(n for n, attr in G.nodes(data=True) if attr["comparison_result"] == LESS)
-    ancestors_of_less = set()
-    for ln in less_nodes:
-        ancestors_of_less.update(nx.ancestors(G, ln))
-    # If any greater node is an ancestor of one of the less nodes, then ap1 <= ap2 holds
-    if greater_nodes.issubset(ancestors_of_less):
-        return True
-    return False
