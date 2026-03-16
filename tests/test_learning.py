@@ -27,8 +27,8 @@ def ne_finder_wrapper(game: PosetalGame, pref_dict: Dict[str, PartialOrder]) -> 
 class TestPreferenceBelief(unittest.TestCase):
     def test_initialization_and_normalization(self):
         """Test that PreferenceBelief normalizes properly."""
-        pref1 = PartialOrder({"M1"}, {("M1", "M1")})
-        pref2 = PartialOrder({"M1"}, {("M1", "M1")})
+        pref1 = PartialOrder.from_elements_and_relations({"M1"}, {("M1", "M1")})
+        pref2 = PartialOrder.from_elements_and_relations({"M1"}, {("M1", "M1")})
 
         # Non-normalized but valid probabilities (each in [0,1])
         belief = PreferenceBelief({pref1: 0.5, pref2: 0.5})
@@ -38,7 +38,7 @@ class TestPreferenceBelief(unittest.TestCase):
 
     def test_sample(self):
         """Test sampling from belief distribution."""
-        pref1 = PartialOrder({"M1"}, {("M1", "M1")})
+        pref1 = PartialOrder.from_elements_and_relations({"M1"}, {("M1", "M1")})
         belief = PreferenceBelief({pref1: 1.0})
 
         sampled = belief.sample()
@@ -46,8 +46,8 @@ class TestPreferenceBelief(unittest.TestCase):
 
     def test_most_likely(self):
         """Test getting most likely preference."""
-        pref1 = PartialOrder({"M1"}, {("M1", "M1")})
-        pref2 = PartialOrder({"M1"}, {("M1", "M1")})
+        pref1 = PartialOrder.from_elements_and_relations({"M1"}, {("M1", "M1")})
+        pref2 = PartialOrder.from_elements_and_relations({"M1"}, {("M1", "M1")})
 
         belief = PreferenceBelief({pref1: 0.7, pref2: 0.3})
         self.assertEqual(belief.most_likely(), pref1)
@@ -56,8 +56,8 @@ class TestPreferenceBelief(unittest.TestCase):
 class TestUpdateBelief(unittest.TestCase):
     def test_bayesian_update(self):
         """Test Bayesian belief update."""
-        pref1 = PartialOrder({"M1", "M2"}, set())
-        pref2 = PartialOrder({"M1", "M2"}, {("M1", "M2")})
+        pref1 = PartialOrder.from_elements_and_relations({"M1", "M2"}, set())
+        pref2 = PartialOrder.from_elements_and_relations({"M1", "M2"}, {("M1", "M2")})
 
         prior = PreferenceBelief({pref1: 0.5, pref2: 0.5})
 
@@ -85,7 +85,7 @@ def build_test_game() -> PosetalGame:
     m1 = Metric("Payoff", p1_payoff)
     m2 = Metric("Payoff", p2_payoff)
 
-    pref = PartialOrder({"Payoff"}, {("Payoff", "Payoff")})
+    pref = PartialOrder.from_elements_and_relations({"Payoff"}, {("Payoff", "Payoff")})
     P1 = Player("P1", actions={"A", "B"}, metrics={m1}, preference=pref)
     P2 = Player("P2", actions={"A", "B"}, metrics={m2}, preference=pref)
 
@@ -98,7 +98,7 @@ class TestWeightedVotingAlgorithms(unittest.TestCase):
         self.player = self.game.players[0]
 
         # Create simple belief over one preference
-        pref = PartialOrder({"Payoff"}, {("Payoff", "Payoff")})
+        pref = PartialOrder.from_elements_and_relations({"Payoff"}, {("Payoff", "Payoff")})
         self.beliefs = {"P2": PreferenceBelief({pref: 1.0})}
 
     def test_weighted_voting_probability(self):
@@ -143,7 +143,7 @@ class TestLearningFramework(unittest.TestCase):
         """Test LearningFramework initialization."""
         game = build_test_game()
 
-        pref = PartialOrder({"Payoff"}, {("Payoff", "Payoff")})
+        pref = PartialOrder.from_elements_and_relations({"Payoff"}, {("Payoff", "Payoff")})
         prior = {
             "P1": PreferenceBelief({pref: 1.0}),
             "P2": PreferenceBelief({pref: 1.0}),
@@ -163,7 +163,7 @@ class TestLearningFramework(unittest.TestCase):
         """Test running one iteration."""
         game = build_test_game()
 
-        pref = PartialOrder({"Payoff"}, {("Payoff", "Payoff")})
+        pref = PartialOrder.from_elements_and_relations({"Payoff"}, {("Payoff", "Payoff")})
         prior = {
             "P1": PreferenceBelief({pref: 1.0}),
             "P2": PreferenceBelief({pref: 1.0}),
@@ -185,7 +185,7 @@ class TestLearningFramework(unittest.TestCase):
         """Test simulating multiple iterations."""
         game = build_test_game()
 
-        pref = PartialOrder({"Payoff"}, {("Payoff", "Payoff")})
+        pref = PartialOrder.from_elements_and_relations({"Payoff"}, {("Payoff", "Payoff")})
         prior = {
             "P1": PreferenceBelief({pref: 1.0}),
             "P2": PreferenceBelief({pref: 1.0}),

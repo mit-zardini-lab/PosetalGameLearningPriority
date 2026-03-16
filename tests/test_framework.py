@@ -26,7 +26,7 @@ class TestPreOrderClass(unittest.TestCase):
         """Test creating a valid pre-order."""
         elements = {1, 2, 3}
         relations = {(1, 1), (2, 2), (3, 3), (1, 2), (2, 3), (1, 3)}  # Total order
-        preorder = PreOrder(elements, relations)
+        preorder = PreOrder.from_elements_and_relations(elements, relations)
         self.assertEqual(preorder.elements, elements)
         self.assertTrue(preorder.leq(1, 2))
         self.assertTrue(preorder.less(1, 2))
@@ -36,7 +36,7 @@ class TestPreOrderClass(unittest.TestCase):
         """Test that reflexive closure is added."""
         elements = {1, 2}
         relations = {(1, 2)}  # Missing reflexivity
-        preorder = PreOrder(elements, relations)
+        preorder = PreOrder.from_elements_and_relations(elements, relations)
         self.assertIn((1, 1), preorder.relations)
         self.assertIn((2, 2), preorder.relations)
 
@@ -44,7 +44,7 @@ class TestPreOrderClass(unittest.TestCase):
         """Test that transitive closure is added."""
         elements = {1, 2, 3}
         relations = {(1, 2), (2, 3)}  # Missing (1, 3)
-        preorder = PreOrder(elements, relations)
+        preorder = PreOrder.from_elements_and_relations(elements, relations)
         self.assertIn((1, 3), preorder.relations)
 
     def test_invalid_preorder_not_reflexive(self):
@@ -52,7 +52,7 @@ class TestPreOrderClass(unittest.TestCase):
         elements = {1, 2}
         relations = {(1, 2), (2, 1)}  # No (1,1) or (2,2), but closure adds them
         # Actually, reflexive closure adds them, so this should work
-        preorder = PreOrder(elements, relations)
+        preorder = PreOrder.from_elements_and_relations(elements, relations)
         self.assertIn((1, 1), preorder.relations)
 
     def test_invalid_preorder_not_transitive(self):
@@ -60,14 +60,14 @@ class TestPreOrderClass(unittest.TestCase):
         # Since we compute transitive closure, it should add missing relations
         elements = {1, 2, 3}
         relations = {(1, 2), (2, 3)}  # Will add (1,3)
-        preorder = PreOrder(elements, relations)
+        preorder = PreOrder.from_elements_and_relations(elements, relations)
         self.assertIn((1, 3), preorder.relations)
 
     def test_leq_less(self):
         """Test leq and less methods."""
         elements = {1, 2}
         relations = {(1, 1), (2, 2), (1, 2)}
-        preorder = PreOrder(elements, relations)
+        preorder = PreOrder.from_elements_and_relations(elements, relations)
         self.assertTrue(preorder.leq(1, 2))
         self.assertTrue(preorder.less(1, 2))
         self.assertFalse(preorder.less(2, 1))
@@ -87,7 +87,7 @@ class TestPreOrderClass(unittest.TestCase):
         """Test building a pre-order from a subset of its elements."""
         elements = {1, 2, 3, 4}
         relations = {(1, 2), (2, 3), (1, 3), (3, 4)}
-        preorder = PreOrder(elements, relations)
+        preorder = PreOrder.from_elements_and_relations(elements, relations)
         subset_preorder = preorder.build_sub_preorder({1, 2, 3})
         self.assertEqual(subset_preorder.elements, {1, 2, 3})
         self.assertTrue(subset_preorder.leq(1, 2))
@@ -102,7 +102,7 @@ class TestPartialOrderClass(unittest.TestCase):
         """Test creating a valid partial order."""
         elements = {1, 2, 3}
         relations = {(1, 1), (2, 2), (3, 3), (1, 2), (1, 3), (2, 3)}
-        poset = PartialOrder(elements, relations)
+        poset = PartialOrder.from_elements_and_relations(elements, relations)
         self.assertTrue(poset.less(1, 2))
         self.assertFalse(poset.leq(2, 1))
 
@@ -111,7 +111,7 @@ class TestPartialOrderClass(unittest.TestCase):
         elements = {1, 2}
         relations = {(1, 1), (2, 2), (1, 2), (2, 1)}  # Antisymmetric violation
         with self.assertRaises(ValueError):
-            PartialOrder(elements, relations)
+            PartialOrder.from_elements_and_relations(elements, relations)
 
     def test_total_order_from_list(self):
         """Test creating total order from list."""
@@ -144,7 +144,7 @@ class TestExtremaElements(unittest.TestCase):
         """Test maximal elements in partial order."""
         elements = {1, 2, 3}
         relations = {(1, 1), (2, 2), (3, 3), (1, 2), (1, 3)}  # 2 and 3 incomparable
-        poset = PartialOrder(elements, relations)
+        poset = PartialOrder.from_elements_and_relations(elements, relations)
         maximals = maximal_elements(poset)
         self.assertEqual(maximals, {2, 3})
 
@@ -158,7 +158,7 @@ class TestExtremaElements(unittest.TestCase):
             (1, 2),
             (1, 3),
         }  # 1 minimal, 2 and 3 incomparable
-        poset = PartialOrder(elements, relations)
+        poset = PartialOrder.from_elements_and_relations(elements, relations)
         minimals = minimal_elements(poset)
         self.assertEqual(minimals, {1})
 

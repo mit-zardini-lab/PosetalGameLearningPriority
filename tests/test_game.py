@@ -50,14 +50,14 @@ class TestPlayer(unittest.TestCase):
         M1 = Metric("M1", m1)
         M2 = Metric("M2", m2)
         # Preference over metric names
-        pref = PartialOrder({"M1", "M2"}, {("M1", "M1"), ("M2", "M2"), ("M1", "M2")})
+        pref = PartialOrder.from_elements_and_relations({"M1", "M2"}, {("M1", "M1"), ("M2", "M2"), ("M1", "M2")})
         # Construct player
         p = Player("P1", actions={"A", "B"}, metrics={M1, M2}, preference=pref)
         self.assertEqual(p.player_id, "P1")
         self.assertEqual(p.actions, frozenset({"A", "B"}))
         # preference must be defined over metric names
         with self.assertRaises(ValueError):
-            wrong_pref = PartialOrder({"X", "Y"}, {("X", "X"), ("Y", "Y")})
+            wrong_pref = PartialOrder.from_elements_and_relations({"X", "Y"}, {("X", "X"), ("Y", "Y")})
             Player("P2", actions={"A"}, metrics={M1, M2}, preference=wrong_pref)
 
 
@@ -73,8 +73,8 @@ class TestPosetalGame(unittest.TestCase):
 
         M1 = Metric("Payoff", p1_payoff)
         M2 = Metric("Payoff", p2_payoff)
-        pref1 = PartialOrder({"Payoff"}, {("Payoff", "Payoff")})
-        pref2 = PartialOrder({"Payoff"}, {("Payoff", "Payoff")})
+        pref1 = PartialOrder.from_elements_and_relations({"Payoff"}, {("Payoff", "Payoff")})
+        pref2 = PartialOrder.from_elements_and_relations({"Payoff"}, {("Payoff", "Payoff")})
         P1 = Player("P1", actions={"A", "B"}, metrics={M1}, preference=pref1)
         P2 = Player("P2", actions={"A", "B"}, metrics={M2}, preference=pref2)
         return PosetalGame([P1, P2])

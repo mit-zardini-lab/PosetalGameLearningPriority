@@ -24,7 +24,7 @@ def build_coordination_game() -> PosetalGame:
     m1 = Metric("Payoff", p1_payoff)
     m2 = Metric("Payoff", p2_payoff)
 
-    pref = PartialOrder({"Payoff"}, {("Payoff", "Payoff")})
+    pref = PartialOrder.from_elements_and_relations({"Payoff"}, {("Payoff", "Payoff")})
     P1 = Player("P1", actions={"A", "B"}, metrics={m1}, preference=pref)
     P2 = Player("P2", actions={"A", "B"}, metrics={m2}, preference=pref)
 
@@ -86,8 +86,8 @@ def build_asymmetric_game() -> PosetalGame:
 
     m1 = Metric("M1", p1_metric)
     m2 = Metric("M2", p2_metric)
-    pref1 = PartialOrder({"M1"}, {("M1", "M1")})
-    pref2 = PartialOrder({"M2"}, {("M2", "M2")})
+    pref1 = PartialOrder.from_elements_and_relations({"M1"}, {("M1", "M1")})
+    pref2 = PartialOrder.from_elements_and_relations({"M2"}, {("M2", "M2")})
     P1 = Player("P1", actions={"A", "B"}, metrics={m1}, preference=pref1)
     P2 = Player("P2", actions={"A", "B"}, metrics={m2}, preference=pref2)
     return PosetalGame([P1, P2])

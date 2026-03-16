@@ -14,16 +14,16 @@ from learning_priority.orders import PartialOrder
 def make_coordination_game():
     # Two players, actions A/B, single metric 'u' that rewards matching
     metric = Metric("u", lambda ap: 1 if ap["P1"] == ap["P2"] else 0)
-    p1_pref = PartialOrder({"u"}, {("u", "u")})
-    p2_pref = PartialOrder({"u"}, {("u", "u")})
+    p1_pref = PartialOrder.from_elements_and_relations({"u"}, {("u", "u")})
+    p2_pref = PartialOrder.from_elements_and_relations({"u"}, {("u", "u")})
     p1 = Player("P1", actions={"A", "B"}, metrics=[metric], preference=p1_pref)
     p2 = Player("P2", actions={"A", "B"}, metrics=[metric], preference=p2_pref)
     return PosetalGame([p1, p2])
 
 
 def test_preference_profile_hash_and_equality():
-    po1 = PartialOrder({"u"}, {("u", "u")})
-    po2 = PartialOrder({"u"}, {("u", "u")})
+    po1 = PartialOrder.from_elements_and_relations({"u"}, {("u", "u")})
+    po2 = PartialOrder.from_elements_and_relations({"u"}, {("u", "u")})
     pp1 = PreferenceProfile({"P1": po1, "P2": po2})
     pp2 = PreferenceProfile({"P2": po2, "P1": po1})
     assert pp1 == pp2

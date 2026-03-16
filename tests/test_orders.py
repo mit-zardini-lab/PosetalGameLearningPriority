@@ -30,7 +30,7 @@ class TestCompletionsOfPoset(unittest.TestCase):
     def test_chain_has_single_completion(self):
         elements = {"a", "b", "c"}
         relations = {("a", "b"), ("b", "c")}
-        poset = PartialOrder(elements, relations)
+        poset = PartialOrder.from_elements_and_relations(elements, relations)
 
         completions = to_list(completions_of_poset(poset))
         self.assertEqual(len(completions), 1)
@@ -40,7 +40,7 @@ class TestCompletionsOfPoset(unittest.TestCase):
     def test_two_incomparable_elements(self):
         elements = {"a", "b"}
         relations = set()
-        poset = PartialOrder(elements, relations)
+        poset = PartialOrder.from_elements_and_relations(elements, relations)
 
         completions = to_list(completions_of_poset(poset))
         self.assertEqual(len(completions), 2)
@@ -55,7 +55,7 @@ class TestCompletionsOfPoset(unittest.TestCase):
     def test_fork_order(self):
         elements = {"a", "b", "c"}
         relations = {("a", "b"), ("a", "c")}
-        poset = PartialOrder(elements, relations)
+        poset = PartialOrder.from_elements_and_relations(elements, relations)
 
         completions = to_list(completions_of_poset(poset))
         self.assertEqual(len(completions), 2)
@@ -70,7 +70,7 @@ class TestCompletionsOfPoset(unittest.TestCase):
     def test_no_relations_four_elements(self):
         elements = {"a", "b", "c", "d"}
         relations = set()
-        poset = PartialOrder(elements, relations)
+        poset = PartialOrder.from_elements_and_relations(elements, relations)
 
         completions = to_list(completions_of_poset(poset))
         self.assertEqual(len(completions), 24)  # 4! = 24 total orders
@@ -78,13 +78,13 @@ class TestCompletionsOfPoset(unittest.TestCase):
         for perm in itertools.permutations(elements):
             relations = set([(perm[i], perm[j]) for i in range(len(perm)) for j in range(i + 1, len(perm))])
             assert len(relations) == 6  # 4 choose 2
-            this_order = PartialOrder(elements, relations)
+            this_order = PartialOrder.from_elements_and_relations(elements, relations)
             self.assertTrue(this_order in completions)
 
     def test_fork_four_elements(self):
         elements = {"a", "b", "c", "d"}
         relations = set([("b", "a"), ("c", "a"), ("d", "a")])
-        poset = PartialOrder(elements, relations)
+        poset = PartialOrder.from_elements_and_relations(elements, relations)
 
         completions = to_list(completions_of_poset(poset))
         self.assertEqual(len(completions), 6)  # 3! = 6 ways to order b,c,d above a
@@ -99,7 +99,7 @@ class TestCompletionsOfPoset(unittest.TestCase):
             for i in range(len(perm)):
                 for j in range(i + 1, len(perm)):
                     relations.add((perm[i], perm[j]))
-            this_order = PartialOrder(elements, relations)
+            this_order = PartialOrder.from_elements_and_relations(elements, relations)
             print("Checking order:", this_order.relations)
             self.assertTrue(this_order in completions)
 

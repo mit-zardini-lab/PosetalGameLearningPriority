@@ -312,7 +312,7 @@ class LearningFramework:
                     player.player_id,
                     actions=player.actions,
                     metrics=player.metrics,
-                    preference=PartialOrder(
+                    preference=PartialOrder.from_elements_and_relations(
                         {m.name for m in player.metrics},
                         {(m.name, m.name) for m in player.metrics},
                     ),

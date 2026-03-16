@@ -6,7 +6,7 @@ from typing import Dict, List, Set
 import networkx as nx
 from learning_priority.game.action_profile import ActionProfile
 from learning_priority.game.player import Player
-from learning_priority.orders import PartialOrder, PreOrder, SupportsPreOrder, maximal_elements
+from learning_priority.orders import PartialOrder, PreOrder, maximal_elements
 
 
 class PosetalGame:
@@ -75,7 +75,7 @@ class PosetalGame:
             if _check_induced_leq(player, ap1, ap2):
                 relations.add((ap1, ap2))
 
-        return PreOrder(elements, relations)
+        return PreOrder.from_elements_and_relations(elements, relations)
 
     @functools.cache
     def induced_preorder_actions_of_player(self, player_id: str, other_players_actions: ActionProfile) -> PreOrder:

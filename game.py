@@ -26,18 +26,41 @@ def main() -> None:
         player_id="A",
         actions={0, 1, 2, 3},
         metrics={metric_pos},
-        preference=PartialOrder({"pos"}, {}),
+        preference=PartialOrder.from_elements_and_relations({"pos"}, {}),
     )
     player2 = Player(
         player_id="B",
         actions={0, 1, 2, 3},
         metrics={metric_neg},
-        preference=PartialOrder({"neg"}, {}),
+        preference=PartialOrder.from_elements_and_relations({"neg"}, {}),
     )
     game = PosetalGame(players=[player1, player2])
     nes = find_pure_nash_equilibria(game)
     print(nes)
 
 
+def main2() -> None:
+    metric_values = {
+        "A": [5, 5],
+        "B": [5, 5],
+    }
+    metrics = {
+        name: Metric(
+            name=name,
+            outcome_function=lambda ap, name=name: metric_values[name][ap["1"]],
+        )
+        for name in metric_values
+    }
+    player = Player(
+        player_id="1",
+        actions=set(range(len(metric_values["A"]))),
+        metrics=set(metrics.values()),
+        preference=PartialOrder.from_elements_and_relations(set(metric_values.keys()), set()),
+    )
+    game = PosetalGame(players=[player])
+    nes = find_pure_nash_equilibria(game)
+    print(nes)
+
+
 if __name__ == "__main__":
-    main()
+    main2()

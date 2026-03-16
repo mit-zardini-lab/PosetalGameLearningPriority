@@ -96,4 +96,4 @@ def all_partial_orders(elements: Set[Any]) -> Iterator[PartialOrder]:
         seen_closures.add(frozen)
 
         # Yield a PartialOrder using the full transitive closure (including reflexive pairs).
-        yield PartialOrder(set(nodes), set(closure))
+        yield PartialOrder.from_elements_and_relations(set(nodes), set(closure))

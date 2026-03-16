@@ -16,35 +16,40 @@ class PreOrder:
     Stored as a dictionary of comparable pairs.
     """
 
-    elements: Set[Any]
-    relations: Set[Tuple[Any, Any]]  # (a, b) means a <= b
+    graph: nx.DiGraph  # The full graph of the pre-order (including all relations)
     hasse_diagram: nx.DiGraph  # One node per equivalence class, each equivalence class is a set of elements
 
-    def __init__(self, elements: Set[Any], relations: Set[Tuple[Any, Any]]):
-        relations = _transitive_closure(elements, relations=relations)
-        relations = _reflexive_closure(elements, relations=relations)
-
-        self.elements = elements
-        self.relations = relations  # (a, b) means a <= b
+    def __init__(self, graph: nx.DiGraph):
+        self.graph = nx.transitive_closure(graph, reflexive=True)
+        # We built the reflexive-transitive closure
+        # thus, checking whether the relation is reflexive and transitive is unnecessary
         self._build_hasse_diagram()
 
-        # Validate may use the hasse diagram or other properties, always validate last
-        self._validate()
+    @staticmethod
+    def from_elements_and_relations(elements: Set[Any], relations: Set[Tuple[Any, Any]]) -> PreOrder:
+        graph = nx.DiGraph()
+        graph.add_nodes_from(elements)
+        graph.add_edges_from(relations)
+        return PreOrder(graph)
+
+    @property
+    def elements(self) -> Set[Any]:
+        return set(self.graph.nodes)
+
+    @property
+    def relations(self) -> Set[Tuple[Any, Any]]:
+        return set(self.graph.edges)
 
     def build_sub_preorder(self, subset: Set[Any]) -> PreOrder:
         """
         Build the sub-preorder induced on the given subset of elements.
         """
         assert subset.issubset(self.elements), "Subset must be within the elements of the preorder"
-        sub_relations = set()
-        for a, b in self.relations:
-            if a in subset and b in subset:
-                sub_relations.add((a, b))
-        return PreOrder(subset, sub_relations)
+        return PreOrder(self.graph.subgraph(subset))
 
     def leq(self, a: Any, b: Any) -> bool:
         """Check if a <= b"""
-        return (a, b) in self.relations
+        return (a, b) in self.graph.edges
 
     def less(self, a: Any, b: Any) -> bool:
         """Check if a < b (strict)"""
@@ -58,26 +63,10 @@ class PreOrder:
         """Check if a > b (strict)"""
         return self.less(b, a)
 
-    def _validate(self):
-        # Check reflexivity
-        for elem in self.elements:
-            if (elem, elem) not in self.relations:
-                raise ValueError(f"Pre-order not reflexive: missing ({elem}, {elem})")
-
-        # Check transitivity
-        for a, b, c in permutations(self.elements, 3):
-            if (a, b) in self.relations and (b, c) in self.relations:
-                if (a, c) not in self.relations:
-                    raise ValueError(f"Pre-order not transitive: missing ({a}, {c}) from ({a}, {b}) and ({b}, {c})")
-
     def _build_hasse_diagram(self):
         """Build the Hasse diagram for the pre-order."""
-        G = nx.DiGraph()
-        G.add_nodes_from(self.elements)
-        G.add_edges_from(self.relations)
-
-        # compute equivalence class by determining the component graph
-        condensed = nx.condensation(G)
+        # compute equivalence class by determining the component graph aka the condensation
+        condensed = nx.condensation(self.graph)
         labeled_with_members = nx.relabel_nodes(
             condensed, lambda n: frozenset(condensed.nodes[n]["members"]), copy=False
         )
@@ -90,7 +79,7 @@ class PreOrder:
     def __eq__(self, value: object) -> bool:
         if not isinstance(value, PreOrder):
             return False
-        return self.elements == value.elements and self.relations == value.relations
+        return nx.is_isomorphic(self.graph, value.graph)
 
     def __repr__(self) -> str:
         # Use edges of the Hasse diagram for concise representation
@@ -117,12 +106,20 @@ class PartialOrder(PreOrder):
     Represents a partial order (reflexive, transitive, antisymmetric).
     """
 
-    def _validate(self):
-        PreOrder._validate(self)
+    def __init__(self, graph: nx.DiGraph) -> None:
+        super().__init__(graph)
+
         # Check antisymmetry
-        for a, b in combinations(self.elements, 2):
-            if (a, b) in self.relations and (b, a) in self.relations and a != b:
-                raise ValueError(f"Pre-order not antisymmetric: both ({a}, {b}) and ({b}, {a}) for a != b")
+        for a, b in self.graph.edges:
+            if a != b and (b, a) in self.graph.edges:
+                raise ValueError(f"Partial order not antisymmetric: both ({a}, {b}) and ({b}, {a}) for a != b")
+
+    @staticmethod
+    def from_elements_and_relations(elements: Set[Any], relations: Set[Tuple[Any, Any]]) -> PartialOrder:
+        graph = nx.DiGraph()
+        graph.add_nodes_from(elements)
+        graph.add_edges_from(relations)
+        return PartialOrder(graph)
 
     def __repr__(self) -> str:
         edges = list(self.hasse_diagram.edges())
@@ -141,11 +138,9 @@ def total_order_from_list(elements: List[Any]) -> PartialOrder:
     Create a total order from a list (first element is smallest).
     """
     relations = set()
-    for i, a in enumerate(elements):
-        for j, b in enumerate(elements):
-            if i <= j:
-                relations.add((a, b))
-    return PartialOrder(set(elements), relations)
+    for a, b in zip(elements[:-1], elements[1:], strict=True):
+        relations.add((a, b))
+    return PartialOrder.from_elements_and_relations(set(elements), relations)
 
 
 def minimal_elements(poset: PreOrder) -> Set[Any]:
@@ -213,41 +208,8 @@ def completions_of_poset(poset: PartialOrder) -> Iterator[PartialOrder]:
 
 
 def _source_nodes(diagram: nx.DiGraph) -> List[Any]:
-    sources = []
-    for node, degree in diagram.in_degree():
-        if degree == 0:
-            sources.append(node)
-    return sources
+    return [node for node, degree in diagram.in_degree() if degree == 0]
 
 
 def _terminal_nodes(diagram: nx.DiGraph) -> List[Any]:
-    terminals = []
-    for node, degree in diagram.out_degree():
-        if degree == 0:
-            terminals.append(node)
-    return terminals
-
-
-def _transitive_closure(elements: Set[Any], relations: Set[Tuple[Any, Any]]) -> Set[Tuple[Any, Any]]:
-    """
-    Compute the transitive closure of the given relations.
-    """
-    closure = set(relations)
-    added = True
-    while added:
-        added = False
-        for a, b, c in permutations(elements, 3):
-            if (a, b) in closure and (b, c) in closure and (a, c) not in closure:
-                closure.add((a, c))
-                added = True
-    return closure
-
-
-def _reflexive_closure(elements: Set[Any], relations: Set[Tuple[Any, Any]]) -> Set[Tuple[Any, Any]]:
-    """
-    Compute the reflexive closure of the given relations.
-    """
-    closure = set(relations)
-    for e in elements:
-        closure.add((e, e))
-    return closure
+    return [node for node, degree in diagram.out_degree() if degree == 0]
