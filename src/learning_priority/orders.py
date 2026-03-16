@@ -2,6 +2,8 @@
 Module for handling pre-orders and partial orders.
 """
 
+from __future__ import annotations
+
 from itertools import combinations, permutations
 from typing import Any, Iterator, List, Set, Tuple
 
@@ -29,7 +31,7 @@ class PreOrder:
         # Validate may use the hasse diagram or other properties, always validate last
         self._validate()
 
-    def build_sub_preorder(self, subset: Set[Any]) -> "PreOrder":
+    def build_sub_preorder(self, subset: Set[Any]) -> PreOrder:
         """
         Build the sub-preorder induced on the given subset of elements.
         """
@@ -71,32 +73,16 @@ class PreOrder:
     def _build_hasse_diagram(self):
         """Build the Hasse diagram for the pre-order."""
         G = nx.DiGraph()
-        # compute the equivalence classes, add them as nodes
-        # a and b are in the same equivalence class if a <= b and b <= a
-        equivalence_classes: List[Set[Any]] = []
-        for e in self.elements:
-            found_eq_class_for_e = False
-            for eq_class in equivalence_classes:
-                representative = next(iter(eq_class))
-                if self.leq(e, representative) and self.leq(representative, e):
-                    eq_class.add(e)
-                    found_eq_class_for_e = True
-                    break
-            if not found_eq_class_for_e:
-                equivalence_classes.append(set([e]))
-        # add nodes
-        for eq_class in equivalence_classes:
-            G.add_node(frozenset(eq_class))
-        # add all leq relations between equivalence classes, later compute the transitive reduction
-        for class_a, class_b in combinations(equivalence_classes, 2):
-            a_rep = next(iter(class_a))
-            b_rep = next(iter(class_b))
-            if self.less(a_rep, b_rep):
-                G.add_edge(frozenset(class_a), frozenset(class_b))
-            elif self.less(b_rep, a_rep):
-                G.add_edge(frozenset(class_b), frozenset(class_a))
-        # compute transitive reduction to get Hasse diagram
-        self.hasse_diagram = nx.transitive_reduction(G)
+        G.add_nodes_from(self.elements)
+        G.add_edges_from(self.relations)
+
+        # compute equivalence class by determining the component graph
+        condensed = nx.condensation(G)
+        labeled_with_members = nx.relabel_nodes(
+            condensed, lambda n: frozenset(condensed.nodes[n]["members"]), copy=False
+        )
+        # compute transitive reduction to get the Hasse diagram
+        self.hasse_diagram = nx.transitive_reduction(labeled_with_members)
 
     def __hash__(self):
         return hash(tuple([frozenset(self.elements), frozenset(self.relations)]))
