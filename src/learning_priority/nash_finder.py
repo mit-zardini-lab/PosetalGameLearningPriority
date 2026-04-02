@@ -61,8 +61,10 @@ def find_pure_nash_equilibria(game: PosetalGame) -> Set[ActionProfile]:
     """
     equilibria: Set[ActionProfile] = set()
 
-    for action_profile in game.action_profiles:
-        # print(f"Checking action profile: {action_profile}")
+    total = len(game.action_profiles)
+    for i, action_profile in enumerate(game.action_profiles):
+        if (i + 1) % 100 == 0:
+            print(f"Checking NEs {i + 1} / {total}")
         if is_pure_nash_equilibrium(game, action_profile):
             equilibria.add(action_profile)
 
