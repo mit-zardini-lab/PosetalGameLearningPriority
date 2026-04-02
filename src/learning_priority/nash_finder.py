@@ -2,6 +2,7 @@
 Algorithms for finding Nash equilibria in posetal games.
 """
 
+from collections.abc import Iterable
 from itertools import product
 from typing import Dict, Set
 
@@ -68,17 +69,19 @@ def find_pure_nash_equilibria(game: PosetalGame) -> Set[ActionProfile]:
     return equilibria
 
 
-def find_admissible_nash_equilibria(game: PosetalGame) -> Set[ActionProfile]:
+def find_admissible_nash_equilibria(
+    game: PosetalGame, pure_nash_equilibria: Iterable[ActionProfile] | None = None
+) -> Set[ActionProfile]:
     """
     Find all admissible Nash equilibria in the given posetal game.
 
     An admissible Nash equilibrium is a Nash equilibrium that is not dominated
     by other NEs.
     """
-    pure_nash_equilibria = find_pure_nash_equilibria(game)
-    admissible_equilibria: Set[ActionProfile] = set(pure_nash_equilibria)
+    pure_nes = pure_nash_equilibria if pure_nash_equilibria is not None else find_pure_nash_equilibria(game)
+    admissible_equilibria: Set[ActionProfile] = set(pure_nes)
 
-    for ne1, ne2 in product(pure_nash_equilibria, repeat=2):
+    for ne1, ne2 in product(pure_nes, repeat=2):
         if ne1 != ne2 and action_profile_is_dominated(game, ne1, ne2):
             admissible_equilibria.discard(ne1)
 
